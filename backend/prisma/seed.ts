@@ -5,9 +5,27 @@ import { hashPassword } from "../src/lib/password";
 const prisma = new PrismaClient();
 
 async function main(): Promise<void> {
+  // 1. Garante os géneros e lê os ids REAIS do banco.
+  // O seed antigo usava `connect` pelo nome do género; no CI isso falhava
+  // com P2003 (FK _MovieGenres_A_fkey) no primeiro movie.create. Ligar
+  // pelo id, depois de reler os géneros do banco, elimina essa ambiguidade.
+  const genreIds = new Map<string, string>();
   for (const name of SEED_GENRES) {
-    await prisma.genre.upsert({ where: { name }, update: {}, create: { name } });
+    const g = await prisma.genre.upsert({ where: { name }, update: {}, create: { name } });
+    genreIds.set(name, g.id);
   }
+  const persisted = await prisma.genre.findMany({ where: { name: { in: SEED_GENRES } } });
+  for (const g of persisted) genreIds.set(g.name, g.id);
+  if (persisted.length !== SEED_GENRES.length) {
+    throw new Error(`Seed abortado: só ${persisted.length} de ${SEED_GENRES.length} géneros existem no banco.`);
+  }
+  const genreConnect = (names: string[]) =>
+    names.map((name) => {
+      const id = genreIds.get(name);
+      if (!id) throw new Error(`Género do seed não encontrado no banco: ${name}`);
+      return { id };
+    });
+
   for (const u of SEED_USERS) {
     await prisma.user.upsert({
       where: { email: u.email },
@@ -23,7 +41,7 @@ async function main(): Promise<void> {
           title: m.title, synopsis: m.synopsis, posterUrl: posterUrl(m.slug), backdropUrl: backdropUrl(m.slug),
           releaseYear: m.releaseYear, durationMin: m.durationMin, rating: m.rating, director: m.director,
           cast: m.cast, popularity: m.popularity,
-          genres: { connect: m.genres.map((name) => ({ name })) },
+          genres: { connect: genreConnect(m.genres) },
         },
       });
     }
@@ -36,7 +54,7 @@ async function main(): Promise<void> {
           title: s.title, synopsis: s.synopsis, posterUrl: posterUrl(s.slug), backdropUrl: backdropUrl(s.slug),
           startYear: s.startYear, endYear: s.endYear, rating: s.rating, creator: s.creator,
           cast: s.cast, popularity: s.popularity,
-          genres: { connect: s.genres.map((name) => ({ name })) },
+          genres: { connect: genreConnect(s.genres) },
         },
       });
     }
