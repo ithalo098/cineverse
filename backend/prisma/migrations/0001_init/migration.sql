@@ -84,6 +84,10 @@ CREATE INDEX "Series_popularity_idx" ON "Series"("popularity");
 -- Join tables
 CREATE TABLE "_MovieGenres" ("A" TEXT NOT NULL, "B" TEXT NOT NULL);
 CREATE TABLE "_SeriesGenres" ("A" TEXT NOT NULL, "B" TEXT NOT NULL);
+ALTER TABLE "_MovieGenres" ADD CONSTRAINT "_MovieGenres_AB_pkey" PRIMARY KEY ("A", "B");
+ALTER TABLE "_SeriesGenres" ADD CONSTRAINT "_SeriesGenres_AB_pkey" PRIMARY KEY ("A", "B");
+CREATE INDEX "_MovieGenres_B_index" ON "_MovieGenres"("B");
+CREATE INDEX "_SeriesGenres_B_index" ON "_SeriesGenres"("B");
 
 -- CreateTable Season
 CREATE TABLE "Season" (
@@ -202,10 +206,14 @@ CREATE INDEX "EmailVerificationToken_userId_idx" ON "EmailVerificationToken"("us
 CREATE INDEX "EmailVerificationToken_expiresAt_idx" ON "EmailVerificationToken"("expiresAt");
 
 -- Foreign keys
-ALTER TABLE "_MovieGenres" ADD CONSTRAINT "_MovieGenres_A_fkey" FOREIGN KEY ("A") REFERENCES "Movie"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "_MovieGenres" ADD CONSTRAINT "_MovieGenres_B_fkey" FOREIGN KEY ("B") REFERENCES "Genre"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "_SeriesGenres" ADD CONSTRAINT "_SeriesGenres_A_fkey" FOREIGN KEY ("A") REFERENCES "Series"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "_SeriesGenres" ADD CONSTRAINT "_SeriesGenres_B_fkey" FOREIGN KEY ("B") REFERENCES "Genre"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+-- CORREÇÃO: nas tabelas implícitas M2M do Prisma, a coluna "A" é o modelo que
+-- vem primeiro por ordem alfabética (Genre) e "B" é o segundo (Movie/Series).
+-- A migração original tinha as referências trocadas (A->Movie, B->Genre),
+-- o que fazia o seed falhar no CI com P2003 em _MovieGenres_A_fkey.
+ALTER TABLE "_MovieGenres" ADD CONSTRAINT "_MovieGenres_A_fkey" FOREIGN KEY ("A") REFERENCES "Genre"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "_MovieGenres" ADD CONSTRAINT "_MovieGenres_B_fkey" FOREIGN KEY ("B") REFERENCES "Movie"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "_SeriesGenres" ADD CONSTRAINT "_SeriesGenres_A_fkey" FOREIGN KEY ("A") REFERENCES "Genre"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "_SeriesGenres" ADD CONSTRAINT "_SeriesGenres_B_fkey" FOREIGN KEY ("B") REFERENCES "Series"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "Season" ADD CONSTRAINT "Season_seriesId_fkey" FOREIGN KEY ("seriesId") REFERENCES "Series"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "Episode" ADD CONSTRAINT "Episode_seasonId_fkey" FOREIGN KEY ("seasonId") REFERENCES "Season"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "Favorite" ADD CONSTRAINT "Favorite_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
