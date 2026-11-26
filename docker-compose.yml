@@ -1,0 +1,70 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cineverse-db
+    environment:
+      POSTGRES_USER: cineverse
+      POSTGRES_PASSWORD: cineverse123
+      POSTGRES_DB: cineverse
+    ports:
+      - "5432:5432"
+    volumes:
+      - cineverse-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cineverse -d cineverse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db-test:
+    image: postgres:16-alpine
+    container_name: cineverse-db-test
+    environment:
+      POSTGRES_USER: cineverse
+      POSTGRES_PASSWORD: cineverse123
+      POSTGRES_DB: cineverse_test
+    ports:
+      - "5433:5432"
+    profiles:
+      - test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cineverse -d cineverse_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cineverse-backend
+    environment:
+      PORT: 4000
+      NODE_ENV: development
+      DATABASE_URL: postgresql://cineverse:cineverse123@db:5432/cineverse?schema=public
+      JWT_SECRET: ${JWT_SECRET:-troque-por-um-segredo-forte-com-pelo-menos-32-caracteres}
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - full
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cineverse-frontend
+    environment:
+      VITE_API_URL: http://localhost:4000/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    profiles:
+      - full
+
+volumes:
+  cineverse-db-data:
