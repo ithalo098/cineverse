@@ -1,0 +1,226 @@
+// Prisma schema — CINEVERSE
+// Banco: PostgreSQL (datasource postgresql). O banco de testes é separado
+// (TEST_DATABASE_URL). Rode `npx prisma migrate dev` com o Postgres no ar
+// (docker compose up -d db) ou `USE_MEMORY_DB=true` para o modo demonstração
+// em memória, sem Postgres (apenas desenvolvimento local).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id                  String                 @id @default(cuid())
+  name                String
+  email               String                 @unique
+  passwordHash        String
+  role                Role                   @default(USER)
+  emailVerified       Boolean                @default(false)
+  avatarUrl           String?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  favorites           Favorite[]
+  watchlist           WatchlistItem[]
+  reviews             Review[]
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
+  emailVerifyTokens   EmailVerificationToken[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Genre {
+  id     String  @id @default(cuid())
+  name   String  @unique
+  movies Movie[] @relation("MovieGenres")
+  series Series[] @relation("SeriesGenres")
+}
+
+model Movie {
+  id          String     @id @default(cuid())
+  tmdbId      Int?       @unique
+  title       String
+  originalTitle String?
+  synopsis    String?
+  posterUrl   String?
+  backdropUrl String?
+  trailerUrl  String?
+  releaseYear Int?
+  durationMin Int?
+  rating      String? // classificação indicativa (L, 10, 12, 14, 16, 18)
+  director    String?
+  cast        String[]   @default([])
+  averageRating Float    @default(0)
+  reviewCount Int        @default(0)
+  popularity  Float      @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  genres      Genre[]    @relation("MovieGenres")
+  favorites   Favorite[]
+  watchlist   WatchlistItem[]
+  reviews     Review[]
+
+  @@index([title])
+  @@index([releaseYear])
+  @@index([averageRating])
+  @@index([popularity])
+}
+
+model Series {
+  id          String     @id @default(cuid())
+  tmdbId      Int?       @unique
+  title       String
+  synopsis    String?
+  posterUrl   String?
+  backdropUrl String?
+  trailerUrl  String?
+  startYear   Int?
+  endYear     Int?
+  rating      String?
+  creator     String?
+  cast        String[]   @default([])
+  averageRating Float    @default(0)
+  reviewCount Int        @default(0)
+  popularity  Float      @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  genres      Genre[]    @relation("SeriesGenres")
+  seasons     Season[]
+  favorites   Favorite[]
+  watchlist   WatchlistItem[]
+  reviews     Review[]
+
+  @@index([title])
+  @@index([startYear])
+  @@index([averageRating])
+  @@index([popularity])
+}
+
+model Season {
+  id          String    @id @default(cuid())
+  seriesId    String
+  series      Series    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  number      Int
+  title       String?
+  synopsis    String?
+  releaseYear Int?
+  episodes    Episode[]
+
+  @@unique([seriesId, number])
+  @@index([seriesId])
+}
+
+model Episode {
+  id          String   @id @default(cuid())
+  seasonId    String
+  season      Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  number      Int
+  title       String
+  synopsis    String?
+  durationMin Int?
+  releaseDate DateTime?
+
+  @@unique([seasonId, number])
+  @@index([seasonId])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  seriesId  String?
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, movieId])
+  @@unique([userId, seriesId])
+  @@index([userId])
+}
+
+model WatchlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  seriesId  String?
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  watched   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, movieId])
+  @@unique([userId, seriesId])
+  @@index([userId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  seriesId  String?
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  rating    Int // 1 a 10
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, movieId])
+  @@unique([userId, seriesId])
+  @@index([movieId])
+  @@index([seriesId])
+  @@index([userId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  ipAddress String? // apenas auditoria (LGPD); nunca usado como identidade
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
