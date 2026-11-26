@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cineverse-red: #e50914;
+  --color-cineverse-violet: #7c3aed;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #0a0a0b;
+  color: #f4f4f5;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #18181b;
+}
