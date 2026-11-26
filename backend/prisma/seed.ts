@@ -1,0 +1,63 @@
+import { PrismaClient } from "@prisma/client";
+import { SEED_GENRES, SEED_MOVIES, SEED_SERIES, SEED_USERS, posterUrl, backdropUrl } from "../src/lib/seed-data";
+import { hashPassword } from "../src/lib/password";
+
+const prisma = new PrismaClient();
+
+async function main(): Promise<void> {
+  for (const name of SEED_GENRES) {
+    await prisma.genre.upsert({ where: { name }, update: {}, create: { name } });
+  }
+  for (const u of SEED_USERS) {
+    await prisma.user.upsert({
+      where: { email: u.email },
+      update: {},
+      create: { name: u.name, email: u.email, passwordHash: await hashPassword(u.password), role: u.role, emailVerified: true },
+    });
+  }
+  for (const m of SEED_MOVIES) {
+    const existing = await prisma.movie.findFirst({ where: { title: m.title } });
+    if (!existing) {
+      await prisma.movie.create({
+        data: {
+          title: m.title, synopsis: m.synopsis, posterUrl: posterUrl(m.slug), backdropUrl: backdropUrl(m.slug),
+          releaseYear: m.releaseYear, durationMin: m.durationMin, rating: m.rating, director: m.director,
+          cast: m.cast, popularity: m.popularity,
+          genres: { connect: m.genres.map((name) => ({ name })) },
+        },
+      });
+    }
+  }
+  for (const s of SEED_SERIES) {
+    let created = await prisma.series.findFirst({ where: { title: s.title } });
+    if (!created) {
+      created = await prisma.series.create({
+        data: {
+          title: s.title, synopsis: s.synopsis, posterUrl: posterUrl(s.slug), backdropUrl: backdropUrl(s.slug),
+          startYear: s.startYear, endYear: s.endYear, rating: s.rating, creator: s.creator,
+          cast: s.cast, popularity: s.popularity,
+          genres: { connect: s.genres.map((name) => ({ name })) },
+        },
+      });
+    }
+    for (const season of s.seasons) {
+      const createdSeason = await prisma.season.upsert({
+        where: { seriesId_number: { seriesId: created.id, number: season.number } },
+        update: {},
+        create: { seriesId: created.id, number: season.number, title: season.title, releaseYear: s.startYear },
+      });
+      for (const ep of season.episodes) {
+        await prisma.episode.upsert({
+          where: { seasonId_number: { seasonId: createdSeason.id, number: ep.number } },
+          update: {},
+          create: { seasonId: createdSeason.id, number: ep.number, title: ep.title, durationMin: ep.durationMin },
+        });
+      }
+    }
+  }
+  console.log("Seed concluído: 12 filmes, 6 séries, 2 usuários (admin@cineverse.dev / usuario@cineverse.dev).");
+}
+
+main()
+  .catch((e) => { console.error(e); process.exit(1); })
+  .finally(async () => { await prisma.$disconnect(); });
