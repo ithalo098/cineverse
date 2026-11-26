@@ -64,6 +64,14 @@ describe("auth.service — token JWT", () => {
     expect(payload.role).toBe("USER");
   });
 
+  it("regressão: dois logins do mesmo usuário no mesmo segundo geram tokens diferentes", () => {
+    // Sem jti único, os dois tokens eram idênticos (iat em segundos) e o
+    // segundo login falhava no Postgres com P2002 em Session.tokenHash.
+    const token1 = signToken({ sub: "user_1", email: "ana@exemplo.com", role: "USER" });
+    const token2 = signToken({ sub: "user_1", email: "ana@exemplo.com", role: "USER" });
+    expect(token1).not.toBe(token2);
+  });
+
   it("rejeita token adulterado", () => {
     const token = signToken({ sub: "user_1", email: "ana@exemplo.com", role: "USER" });
     expect(() => verifyToken(token + "x")).toThrow();
