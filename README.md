@@ -46,7 +46,7 @@ automatizados separada por categoria e pipeline de CI com GitHub Actions.
 
 ## Requisitos
 
-- Node.js 20+ (testado com Node 24) e npm 10+
+- Node.js 18+ e npm 10+ (o projeto usa Vite 6, que funciona a partir do Node 18 — testado com Node 20.10 e Node 24)
 - PostgreSQL 16 **ou** Docker (para subir o banco com `docker compose up -d db`)
 - Sem Postgres disponível, é possível rodar em modo demonstração com
   `USE_MEMORY_DB=true` (armazenamento em memória, apenas para desenvolvimento
@@ -77,6 +77,15 @@ Para o banco de testes (separado): `docker compose --profile test up -d db-test`
 npm run dev              # backend (http://localhost:4000) + frontend (http://localhost:5173)
 npm run dev:backend      # só o backend
 npm run dev:frontend     # só o frontend
+```
+
+No Windows, dê dois cliques em `INICIAR.bat`: ele verifica o Node.js,
+instala as dependências se faltarem, gera o Prisma Client
+(`npm run db:generate --workspace=backend`) e liga o projeto.
+Depois de clonar o repositório pela primeira vez, rode também:
+
+```bash
+npm run db:generate --workspace=backend   # gera o Prisma Client (obrigatório antes do primeiro uso)
 ```
 
 Sem Postgres na máquina, use o modo demonstração:
@@ -231,6 +240,12 @@ Base: `http://localhost:4000/api`
 
 - **Backend sem Postgres**: rode com `USE_MEMORY_DB=true` ou suba o banco com
   `docker compose up -d db`.
+- **`@prisma/client did not initialize yet`**: rode
+  `npm run db:generate --workspace=backend` (o `INICIAR.bat` já faz isso
+  sozinho no Windows).
+- **Vite: `crypto.hash is not a function`**: o Node.js está desatualizado.
+  O projeto usa Vite 6 e precisa do Node 18 ou maior — instale a versão LTS
+  em <https://nodejs.org>.
 - **Prisma: falha de download dos engines (ECONNRESET)**: em redes com proxy
   que interrompe o download do Node, gere o client usando um espelho local —
   baixe os binários com `curl` para `binaries.prisma.sh` e sirva-os com
