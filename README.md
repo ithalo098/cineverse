@@ -1,261 +1,110 @@
-# CINEVERSE — Plataforma de Filmes e Séries
+# CINEVERSE
 
-Aplicação web completa para consulta, descoberta, organização e avaliação de
-filmes e séries — semelhante visualmente a Netflix, Prime Video e IMDb, mas sem
-reproduzir conteúdo protegido ou oferecer streaming não autorizado.
+Plataforma de filmes e séries feita por nós — Ithalo, Henrique e Arthur — para o trabalho de Qualidade de Software, Testes Automatizados e Integração Contínua do Grau Técnico.
 
-Projeto acadêmico de **Qualidade de Software, Testes Automatizados e
-Integração Contínua**: além da aplicação funcional (backend, banco de dados,
-autenticação real e regras de negócio), o projeto inclui uma suíte de testes
-automatizados separada por categoria e pipeline de CI com GitHub Actions.
+É um catálogo no estilo Netflix: você procura um filme ou uma série, vê os detalhes, favorita, coloca na lista para assistir depois e avalia de 1 a 10. Tem login de verdade, e quem é admin consegue cadastrar filmes e gerenciar usuários.
 
-## Funcionalidades
+Não tem streaming e não reproduz nada protegido. É só o catálogo, a conta do usuário e as avaliações.
 
-- **Catálogo** de filmes e séries com detalhes, sinopse, elenco, diretor,
-  temporadas e episódios, filmes/séries semelhantes.
-- **Pesquisa e filtros**: por título, ator, diretor e gênero; filtro por ano,
-  classificação indicativa e avaliação; ordenação e paginação; estado vazio
-  quando não há resultados.
-- **Autenticação real**: cadastro, login, logout, recuperação e redefinição de
-  senha, alteração de senha, atualização de perfil, sessões com JWT em cookie
-  HttpOnly, expiração de tokens e rate limiting. Senhas com hash bcrypt
-  (nunca em texto puro). **O IP nunca é usado como identidade** — ele é
-  registrado apenas para auditoria, conforme a LGPD. A conta funciona em
-  diferentes redes e dispositivos.
-- **Favoritos** e **lista para assistir** (com "marcar como assistido"),
-  vinculados ao usuário autenticado, sem duplicatas.
-- **Avaliações** de 1 a 10 com comentários — uma por usuário por título
-  (atualizável), com média recalculada automaticamente.
-- **Painel administrativo**: dashboard com estatísticas, cadastro/edição/
-  exclusão de filmes e séries, gerenciamento de usuários e moderação de
-  avaliações. Papéis `USER` e `ADMIN`.
-- **Integração com a TMDB** (opcional): camada de serviço isolada para filmes
-  populares, mais bem avaliados, séries e detalhes. Sem chave, o catálogo usa
-  o banco local (seed). A chave fica em variável de ambiente e nunca vai para
-  o frontend ou para o GitHub.
+## Como ficou
 
-## Tecnologias
+![Início — destaque da semana e filmes populares](docs/screenshots/home.png)
 
-| Camada | Tecnologias |
-| --- | --- |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router 7, Axios, React Query |
-| Backend | Node.js, Express 5, TypeScript, API REST, JWT, Zod |
-| Banco | PostgreSQL 16, Prisma ORM |
-| Testes | Vitest, Supertest, Testing Library, MSW, Playwright |
-| Infra | Docker, Docker Compose, GitHub Actions, ESLint, Prettier |
+![Catálogo com busca e filtros](docs/screenshots/catalogo.png)
 
-## Requisitos
+![Detalhes do filme, com avaliações e filmes semelhantes](docs/screenshots/detalhes.png)
 
-- Node.js 18+ e npm 10+ (o projeto usa Vite 6, que funciona a partir do Node 18 — testado com Node 20.10 e Node 24)
-- PostgreSQL 16 **ou** Docker (para subir o banco com `docker compose up -d db`)
-- Sem Postgres disponível, é possível rodar em modo demonstração com
-  `USE_MEMORY_DB=true` (armazenamento em memória, apenas para desenvolvimento
-  local — nunca em produção).
+![Tela de login](docs/screenshots/login.png)
 
-## Instalação
+![Painel do administrador](docs/screenshots/admin.png)
+
+## O que dá pra fazer
+
+- Ver o catálogo de filmes e séries, com sinopse, elenco, diretor, temporadas e episódios
+- Buscar por título, ator, diretor ou gênero, e filtrar por ano, classificação e avaliação
+- Criar conta, entrar, trocar a senha e recuperar a senha esquecida
+- Favoritar e montar a lista de "para assistir", marcando o que já viu
+- Avaliar de 1 a 10 e comentar — uma avaliação por pessoa em cada título
+- Painel de admin: ver os números do site, cadastrar e excluir filmes, gerenciar usuários e avaliações
+
+O login é por e-mail e senha, com JWT em cookie HttpOnly. O IP não identifica ninguém — ele só fica registrado para auditoria. A conta funciona em qualquer rede ou aparelho.
+
+## Como rodar
+
+No Windows, o jeito mais fácil é dar dois cliques no `INICIAR.bat`. Ele confere o Node, instala o que falta, gera o Prisma Client e liga tudo. Depois é só abrir `http://localhost:5173` e não fechar a janela preta.
+
+Se preferir rodar na mão:
 
 ```bash
 git clone https://github.com/ithalo098/cineverse.git
 cd cineverse
-cp .env.example .env   # ajuste JWT_SECRET e, se tiver, TMDB_API_KEY
+cp .env.example .env   # ajuste o JWT_SECRET e, se tiver, a TMDB_API_KEY
 npm install
+npm run db:generate --workspace=backend   # obrigatório na primeira vez
+npm run dev              # backend na 4000 + frontend na 5173
 ```
 
-### Banco de dados (PostgreSQL)
+Com Postgres, suba o banco antes:
 
 ```bash
-docker compose up -d db        # sobe o Postgres na porta 5432
-npm run db:migrate --workspace=backend   # aplica as migrations
-npm run db:seed --workspace=backend      # popula 12 filmes, 6 séries e 2 usuários
+docker compose up -d db
+npm run db:migrate --workspace=backend
+npm run db:seed --workspace=backend   # 12 filmes, 6 séries e 2 usuários
 ```
 
-Para o banco de testes (separado): `docker compose --profile test up -d db-test`.
+Sem Postgres na máquina, dá pra ver o site em modo demonstração com `USE_MEMORY_DB=true` — os dados ficam só na memória, então não serve para uso real.
 
-### Como iniciar
+Precisa de Node 18 ou maior. O projeto usa Vite 6, que funciona no Node 20.10.
 
-```bash
-npm run dev              # backend (http://localhost:4000) + frontend (http://localhost:5173)
-npm run dev:backend      # só o backend
-npm run dev:frontend     # só o frontend
-```
+### Contas de teste (do seed)
 
-No Windows, dê dois cliques em `INICIAR.bat`: ele verifica o Node.js,
-instala as dependências se faltarem, gera o Prisma Client
-(`npm run db:generate --workspace=backend`) e liga o projeto.
-Depois de clonar o repositório pela primeira vez, rode também:
-
-```bash
-npm run db:generate --workspace=backend   # gera o Prisma Client (obrigatório antes do primeiro uso)
-```
-
-Sem Postgres na máquina, use o modo demonstração:
-
-```bash
-USE_MEMORY_DB=true npm run dev:backend
-```
-
-### Usuários do seed
-
-| Papel | E-mail | Senha |
+| Quem | E-mail | Senha |
 | --- | --- | --- |
-| Administrador | `admin@cineverse.dev` | `Admin123!` |
-| Usuário comum | `usuario@cineverse.dev` | `Usuario123!` |
-
-### Configuração da TMDB (opcional)
-
-1. Crie uma conta em <https://www.themoviedb.org> e gere uma chave de API.
-2. Defina `TMDB_API_KEY=sua-chave` no `.env`.
-3. Com a chave, `/api/movies/popular` e `/api/movies/top-rated` passam a
-   responder com dados da TMDB (`source: "tmdb"`); sem ela, usam o banco
-   local (`source: "local"`).
+| Admin | `admin@cineverse.dev` | `Admin123!` |
+| Usuário | `usuario@cineverse.dev` | `Usuario123!` |
 
 ## Testes
 
-Cada categoria é executada separadamente:
+Esse é o coração do trabalho: a suíte é separada por categoria e cada uma roda sozinha. O CI no GitHub roda todas elas a cada push na `main` — se alguma falhar, o pipeline falha.
 
-| Categoria | Comando | Ferramentas |
+| Categoria | Comando | Testes |
 | --- | --- | --- |
-| Unitários | `npm run test:unit` | Vitest — `tests/unit/` |
-| Integração | `npm run test:integration` | Vitest + Supertest — `tests/integration/` |
-| Componentes | `npm run test:components` | Vitest + Testing Library + MSW — `tests/components/` |
-| E2E | `npm run test:e2e` | Playwright — `tests/e2e/` |
-| Regressão | `npm run test:regression` | Vitest + Supertest — `tests/regression/` |
-| Cobertura | `npm run test:coverage` | Vitest (relatório HTML em `coverage/`) |
-| Tudo | `npm run test:all` | Todas as categorias em sequência |
-| Assistir | `npm run test:watch` | Vitest em modo watch (unitários) |
+| Unitários | `npm run test:unit` | 101 |
+| Integração | `npm run test:integration` | 53 |
+| Componentes | `npm run test:components` | 37 |
+| Regressão | `npm run test:regression` | 22 |
+| E2E | `npm run test:e2e` | 30 |
+| Tudo | `npm run test:all` | **243** |
 
-Executar um arquivo individualmente:
+Cobertura atual: 90,71% das linhas, 88,17% dos ramos e 100% das funções. A meta do trabalho é 80% / 75% / 80%.
 
-```bash
-npx vitest run tests/unit/auth.service.test.ts
-npx vitest run tests/integration/auth.integration.test.ts
-npx vitest run tests/components/LoginForm.test.tsx
-npx playwright test tests/e2e/authentication.e2e.spec.ts
-npx vitest run tests/regression/auth.regression.test.ts
-```
+Dá pra rodar um arquivo só também, por exemplo `npx vitest run tests/unit/auth.service.test.ts` ou `npx playwright test tests/e2e/authentication.e2e.spec.ts`.
 
-Os testes de integração usam o banco de testes (PostgreSQL no CI) ou o modo
-em memória local (`USE_MEMORY_DB=true`). Os testes E2E sobem a aplicação real
-(backend + frontend) e usam dados exclusivos por execução. Os testes unitários
-e de componentes usam mocks (MSW) e nunca dependem de internet ou da TMDB.
+## Tecnologias
 
-### Cobertura
+React 19, TypeScript, Vite 6 e Tailwind no frontend. Node, Express 5, Prisma e PostgreSQL 16 no backend. Vitest, Testing Library e Playwright nos testes. Docker e GitHub Actions na infra.
 
-Metas aplicadas aos módulos de negócio (`backend/src/services` e
-`backend/src/lib`): statements 80%, branches 75%, funções 80%, linhas 80%.
-Resultado atual: **statements 90,67% · branches 88,17% · funções 100% ·
-linhas 90,67%**.
+A integração com a TMDB é opcional: sem a chave, o catálogo usa os dados do banco local. Com a chave no `.env`, os populares e mais bem avaliados vêm da TMDB.
 
-## GitHub Actions
-
-O workflow `.github/workflows/ci.yml` dispara em `push` e `pull_request` na
-branch `main` e executa, nesta ordem: checkout, Node.js 22, `npm ci`,
-PostgreSQL de testes, migrations, seed, testes unitários, de componentes, de
-integração, de regressão, cobertura, build do backend e do frontend, e testes
-E2E. **O pipeline falha se qualquer teste obrigatório falhar.** Os relatórios
-de cobertura e do Playwright são publicados como artefatos.
-
-## Estrutura de pastas
+## Estrutura
 
 ```text
-cineverse/
-├── frontend/            # React + TypeScript + Vite + Tailwind
-│   └── src/
-│       ├── components/  # Navbar, SearchBar, MovieCard, FavoriteButton, ReviewForm, ProtectedRoute
-│       ├── context/     # AuthContext
-│       ├── lib/         # Cliente Axios + tipos
-│       └── pages/       # Home, Login, Cadastro, Recuperação, Catálogo,
-│                        # Detalhes (filme/série), Favoritos, Minha Lista,
-│                        # Perfil, Admin, 404
-├── backend/
-│   ├── prisma/
-│   │   ├── schema.prisma        # User, Movie, Series, Season, Episode, Genre,
-│   │   │                        # Favorite, WatchlistItem, Review, Session,
-│   │   │                        # PasswordResetToken, EmailVerificationToken
-│   │   ├── migrations/0001_init/migration.sql
-│   │   └── seed.ts              # 12 filmes, 6 séries, 2 usuários
-│   └── src/
-│       ├── config/      # Variáveis de ambiente
-│       ├── lib/         # Prisma/store, JWT, bcrypt, Zod, tipos, erros
-│       ├── middleware/  # Autenticação (JWT) e autorização (admin)
-│       ├── services/    # Regras de negócio, permissões, TMDB
-│       └── routes/      # auth, catálogo, favoritos/watchlist, avaliações, admin
-├── tests/
-│   ├── unit/            # 10 arquivos — auth, filmes, avaliações, favoritos,
-│   │                    # watchlist, permissões, senha, validação, recomendação
-│   ├── integration/     # 7 arquivos — auth, filmes, favoritos, watchlist,
-│   │                    # avaliações, admin, TMDB
-│   ├── components/      # 10 arquivos + mocks MSW
-│   ├── e2e/             # 7 specs Playwright
-│   └── regression/      # 5 arquivos — auth, filmes, favoritos, avaliações, permissões
-├── .github/workflows/ci.yml
-├── docker-compose.yml
-├── .env.example
-└── README.md
+frontend/src/   # páginas, componentes, AuthContext, cliente da API
+backend/src/    # rotas, serviços, JWT, validação com Zod
+backend/prisma/ # schema, migration e seed
+tests/          # unit, integration, components, regression, e2e
+docs/screenshots/ # prints do app que aparecem aqui em cima
 ```
 
-## API (resumo)
+O guia completo para quem for mexer no projeto (regras, o que não pode mudar e o porquê) está no [`agentes.md`](agentes.md).
 
-Base: `http://localhost:4000/api`
+## Se der erro
 
-| Método | Rota | Auth | Descrição |
-| --- | --- | --- | --- |
-| GET | `/health` | — | Saúde da API |
-| POST | `/auth/register` | — | Cadastro |
-| POST | `/auth/login` | — | Login (rate limiting) |
-| POST | `/auth/logout` | ✓ | Logout (invalida sessão) |
-| GET | `/auth/me` | ✓ | Usuário atual |
-| PATCH | `/auth/me` | ✓ | Atualizar perfil |
-| POST | `/auth/change-password` | ✓ | Alterar senha |
-| POST | `/auth/forgot-password` | — | Solicitar redefinição |
-| POST | `/auth/reset-password` | — | Redefinir senha |
-| GET | `/movies?q&genre&year&rating&sort&page&limit` | — | Listar filmes |
-| GET | `/movies/popular`, `/movies/top-rated` | — | Populares / mais bem avaliados |
-| GET | `/movies/:id` | — | Detalhes + semelhantes |
-| GET | `/series`, `/series/:id` | — | Séries (+ temporadas e episódios) |
-| GET | `/genres` | — | Gêneros |
-| POST/PUT/DELETE | `/movies/:id`, `/series/:id` | Admin | CRUD (admin) |
-| GET/POST/DELETE | `/favorites` | ✓ | Favoritos |
-| GET/POST/PATCH/DELETE | `/watchlist` | ✓ | Lista para assistir |
-| GET/POST | `/movies/:id/reviews`, `/series/:id/reviews` | ✓ POST | Avaliações |
-| DELETE | `/reviews/:id` | ✓ | Excluir avaliação |
-| GET | `/admin/stats`, `/admin/users` | Admin | Dashboard |
-
-## Segurança
-
-- Senhas com hash bcrypt (12 rounds); nunca em texto puro.
-- JWT com expiração, em cookie HttpOnly (`Secure` e `SameSite=Lax` em produção).
-- Validação de entradas com Zod em todas as rotas.
-- Rate limiting no login (padrão: 10 tentativas / 15 min; configurável por
-  `LOGIN_RATE_LIMIT_MAX`).
-- Helmet, CORS restrito ao frontend, proteção de rotas e de endpoints
-  administrativos, logs sem dados sensíveis.
-- Testes de segurança cobrem: login inválido, acesso sem autenticação,
-  escalada de privilégios, acesso a dados de outro usuário, tokens inválidos
-  e expirados, tentativas excessivas e manipulação de parâmetros.
-- **IP não é credencial nem identificador**: é registrado apenas para
-  auditoria de sessão (LGPD).
-
-## Solução de problemas
-
-- **Backend sem Postgres**: rode com `USE_MEMORY_DB=true` ou suba o banco com
-  `docker compose up -d db`.
-- **`@prisma/client did not initialize yet`**: rode
-  `npm run db:generate --workspace=backend` (o `INICIAR.bat` já faz isso
-  sozinho no Windows).
-- **Vite: `crypto.hash is not a function`**: o Node.js está desatualizado.
-  O projeto usa Vite 6 e precisa do Node 18 ou maior — instale a versão LTS
-  em <https://nodejs.org>.
-- **Prisma: falha de download dos engines (ECONNRESET)**: em redes com proxy
-  que interrompe o download do Node, gere o client usando um espelho local —
-  baixe os binários com `curl` para `binaries.prisma.sh` e sirva-os com
-  `PRISMA_ENGINES_MIRROR=http://localhost:8765` (ver `scripts/` no histórico
-  do projeto). No GitHub Actions isso não é necessário.
-- **E2E falhando por rate limiting**: o backend de testes usa
-  `LOGIN_RATE_LIMIT_MAX=1000` (já configurado no `playwright.config.ts`).
-- **Porta 4000 ou 5173 ocupada**: pare o processo anterior antes de rodar
-  `npm run dev` ou os testes E2E.
+- **`@prisma/client did not initialize yet`** — rode `npm run db:generate --workspace=backend`. O `INICIAR.bat` já faz isso sozinho.
+- **`crypto.hash is not a function`** — o Node está velho demais. Instale a versão LTS em https://nodejs.org.
+- **Não abre no PowerShell** — use o CMD. O PowerShell bloqueia o `npm`.
+- **Porta 4000 ou 5173 ocupada** — feche a janela preta anterior antes de rodar de novo.
 
 ## Licença
 
-Projeto acadêmico — uso educacional.
+Projeto acadêmico, uso educacional.
