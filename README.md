@@ -38,7 +38,6 @@ Se preferir rodar na mão:
 ```bash
 git clone https://github.com/ithalo098/cineverse.git
 cd cineverse
-cp .env.example .env   # ajuste o JWT_SECRET e, se tiver, a TMDB_API_KEY
 npm install
 npm run db:generate --workspace=backend   # obrigatório na primeira vez
 npm run dev              # backend na 4000 + frontend na 5173
