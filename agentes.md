@@ -72,6 +72,7 @@ cineverse/
 - **Avaliações de 1 a 10 com comentários** — uma por usuário por título (atualizável), com média recalculada automaticamente.
 - **Painel administrativo:** dashboard com estatísticas, cadastro/edição/exclusão de filmes e séries, gerenciamento de usuários e moderação de avaliações. Papéis `USER` e `ADMIN`.
 - **Integração TMDB (opcional):** camada de serviço isolada (`backend/src/services/tmdb.service.ts`). Sem chave, o catálogo usa o banco local/seed (`source: "local"`); com chave, populares/top-rated usam a TMDB (`source: "tmdb"`).
+- **Pôsteres reais sem chave (padrão):** camada de serviço isolada (`backend/src/services/posters.service.ts`) — iTunes Search API para filmes e TVmaze para séries, ambas públicas e sem cadastro. As rotas do catálogo trocam o placeholder (picsum) pela capa real em tempo de resposta, com cache em memória por título; se a API falhar ou o título não casar, o placeholder fica. Nunca quebra a resposta. Desligar com `DISABLE_POSTER_ENRICHMENT=true` (obrigatório nos testes e no E2E, que nunca dependem de internet). "Round 6" busca como "Squid Game" (apelido mapeado no serviço).
 
 ## 5. O que o projeto NÃO TEM e NÃO DEVE TER
 

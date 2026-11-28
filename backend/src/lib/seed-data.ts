@@ -1,7 +1,9 @@
 // Dados de seed do CINEVERSE — catálogo inicial em português.
-// Posters: imagens de placeholder determinísticas (picsum, por seed). Quando a
-// TMDB_API_KEY estiver configurada, o serviço TMDB pode substituir capas e
-// detalhes pelos dados oficiais da TMDB. Nenhum preço ou credencial é inventado.
+// Posters: imagens de placeholder determinísticas (picsum, por seed). Em
+// execução normal, as rotas trocam o placeholder pela capa real via
+// posters.service.ts (iTunes/TVmaze, sem chave); sem internet, o placeholder
+// fica. A TMDB continua opcional para populares/top-rated. Nenhum preço ou
+// credencial é inventado.
 export const SEED_GENRES = [
   "Ação",
   "Aventura",

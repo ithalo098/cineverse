@@ -25,6 +25,7 @@ export default defineConfig({
       include: [
         "backend/src/services/catalog.service.ts",
         "backend/src/services/tmdb.service.ts",
+        "backend/src/services/posters.service.ts",
         "backend/src/lib/password.ts",
         "backend/src/lib/validation.ts",
         "backend/src/lib/jwt.ts",

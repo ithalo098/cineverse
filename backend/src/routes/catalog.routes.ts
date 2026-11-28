@@ -6,6 +6,7 @@ import { movieSchema, parseBody, seriesSchema } from "../lib/validation";
 import { AppError } from "../lib/errors";
 import { requireAuth, requireAdmin, type AuthRequest } from "../middleware/auth";
 import { isTmdbConfigured, fetchPopularMovies, fetchTopRatedMovies } from "../services/tmdb.service";
+import { withRealPoster, withRealPosters } from "../services/posters.service";
 
 const router = Router();
 
@@ -34,7 +35,9 @@ router.get("/movies", async (req, res, next) => {
     const store = await getStore();
     const f = queryFilters(req);
     const filtered = applyMovieFilters(await store.movies.list(), f);
-    res.json(paginate(filtered, f.page, f.limit));
+    const page = paginate(filtered, f.page, f.limit);
+    page.data = await withRealPosters(page.data, "movie");
+    res.json(page);
   } catch (err) { next(err); }
 });
 
@@ -47,7 +50,7 @@ router.get("/movies/popular", async (_req, res, next) => {
     }
     const store = await getStore();
     const movies = (await store.movies.list()).sort((a, b) => b.popularity - a.popularity);
-    res.json({ data: movies.slice(0, 10), source: "local" });
+    res.json({ data: await withRealPosters(movies.slice(0, 10), "movie"), source: "local" });
   } catch (err) { next(err); }
 });
 
@@ -60,7 +63,7 @@ router.get("/movies/top-rated", async (_req, res, next) => {
     }
     const store = await getStore();
     const movies = (await store.movies.list()).sort((a, b) => b.averageRating - a.averageRating || b.popularity - a.popularity);
-    res.json({ data: movies.slice(0, 10), source: "local" });
+    res.json({ data: await withRealPosters(movies.slice(0, 10), "movie"), source: "local" });
   } catch (err) { next(err); }
 });
 
@@ -73,7 +76,7 @@ router.get("/movies/:id", async (req, res, next) => {
       .filter((m) => m.id !== movie.id && m.genres.some((g) => movie.genres.includes(g)))
       .sort((a, b) => b.popularity - a.popularity)
       .slice(0, 6);
-    res.json({ ...movie, similar });
+    res.json({ ...(await withRealPoster(movie, "movie")), similar: await withRealPosters(similar, "movie") });
   } catch (err) { next(err); }
 });
 
@@ -124,7 +127,9 @@ router.get("/series", async (req, res, next) => {
     else if (f.sort === "rating") result.sort((a, b) => b.averageRating - a.averageRating);
     else if (f.sort === "release") result.sort((a, b) => (b.startYear ?? 0) - (a.startYear ?? 0));
     else result.sort((a, b) => b.popularity - a.popularity);
-    res.json(paginate(result, f.page, f.limit));
+    const page = paginate(result, f.page, f.limit);
+    page.data = await withRealPosters(page.data, "series");
+    res.json(page);
   } catch (err) { next(err); }
 });
 
@@ -137,7 +142,7 @@ router.get("/series/:id", async (req, res, next) => {
       .filter((s) => s.id !== serie.id && s.genres.some((g) => serie.genres.includes(g)))
       .sort((a, b) => b.popularity - a.popularity)
       .slice(0, 6);
-    res.json({ ...serie, similar });
+    res.json({ ...(await withRealPoster(serie, "series")), similar: await withRealPosters(similar, "series") });
   } catch (err) { next(err); }
 });
 

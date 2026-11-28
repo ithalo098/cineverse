@@ -85,6 +85,8 @@ React 19, TypeScript, Vite 6 e Tailwind no frontend. Node, Express 5, Prisma e P
 
 A integração com a TMDB é opcional: sem a chave, o catálogo usa os dados do banco local. Com a chave no `.env`, os populares e mais bem avaliados vêm da TMDB.
 
+As capas dos filmes e séries já são as reais sem precisar de chave: o backend busca o pôster na API pública do iTunes (filmes) e na TVmaze (séries) e mostra no lugar da imagem genérica. Sem internet, continua a imagem genérica — o site nunca quebra por causa disso.
+
 ## Estrutura
 
 ```text

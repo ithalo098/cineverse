@@ -24,7 +24,7 @@ export default defineConfig({
       url: `${apiURL}/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 60 * 1000,
-      env: { USE_MEMORY_DB: "true", PORT: "4000", JWT_SECRET: "e2e-test-secret-com-pelo-menos-32-caracteres", LOGIN_RATE_LIMIT_MAX: "1000" },
+      env: { USE_MEMORY_DB: "true", PORT: "4000", JWT_SECRET: "e2e-test-secret-com-pelo-menos-32-caracteres", LOGIN_RATE_LIMIT_MAX: "1000", DISABLE_POSTER_ENRICHMENT: "true" },
     },
     {
       command: "npm run dev --workspace=frontend",
