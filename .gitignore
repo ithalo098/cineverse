@@ -11,11 +11,8 @@ test-results/
 .prisma-engines/
 tsconfig.tsbuildinfo
 
-# agentes.md — guia local para IAs, NAO versionar (nao vai para o GitHub)
-agentes.md
-AGENTES.md
-
 # Variaveis de ambiente e segredos — NUNCA subir para o GitHub
+# (agentes.md NAO entra aqui: ele e versionado e vai para o GitHub)
 .env.*
 !.env.example
 *.key
