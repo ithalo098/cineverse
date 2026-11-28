@@ -14,7 +14,6 @@ tsconfig.tsbuildinfo
 # Variaveis de ambiente e segredos — NUNCA subir para o GitHub
 # (agentes.md NAO entra aqui: ele e versionado e vai para o GitHub)
 .env.*
-!.env.example
 *.key
 *.pem
 *.p12
