@@ -59,7 +59,6 @@ cineverse/
 ├── tests/                                # Ver seção 7 — NUNCA misturar as categorias
 ├── .github/workflows/ci.yml
 ├── docker-compose.yml                    # db (5432) e db-test (5433, profile test)
-├── .env.example                          # MODELO de variáveis — este SIM vai para o Git
 ├── INICIAR.bat                           # Inicializador do Windows (ver seção 5)
 └── README.md                             # Documentação pública do projeto
 ```
@@ -89,7 +88,7 @@ cineverse/
 2. **Migration `0001_init`: as chaves estrangeiras de `_MovieGenres` e `_SeriesGenres` já foram corrigidas uma vez (estavam trocadas) e o `migration_lock.toml` foi criado.** Não edite `migration.sql` já aplicada à mão. Mudança de banco = nova migration via Prisma (`npm run db:migrate:dev --workspace=backend`). O seed conecta gêneros por `id` depois de reler o banco.
 3. **Vite 6, não 7** (ver seção 2). Não atualize `vite`, `@vitejs/plugin-react` nem o Node mínimo sem confirmar com o Ithalo.
 4. **`npm run db:generate --workspace=backend` (Prisma Client) é obrigatório antes do primeiro uso** e sempre que o schema mudar. Erro `@prisma/client did not initialize yet` = falta esse passo, não é bug do código.
-5. **`USE_MEMORY_DB=true` é só demonstração local sem Postgres.** Nunca use em produção e nunca deixe esse modo como padrão no `.env.example` (`USE_MEMORY_DB=false`).
+5. **`USE_MEMORY_DB=true` é só demonstração local sem Postgres.** Nunca use em produção.
 6. **Windows: o projeto roda pelo CMD, nunca pelo PowerShell.** O PowerShell bloqueia o `npm.ps1` (política de execução). O `INICIAR.bat` verifica o Node ≥ 18, roda `npm install` se faltar `node_modules`, gera o Prisma Client e liga o projeto. O `.bat` usa **CRLF** (quebra de linha do Windows) — nunca salve o `INICIAR.bat` com LF, e nunca use `for /f` para checar a versão do Node (a checagem atual usa `node -e`, que funciona).
 7. **Não reescreva o projeto inteiro nem troque a stack para "melhorar".** Mudança grande só com pedido explícito do Ithalo.
 
@@ -127,7 +126,6 @@ npx vitest run tests/regression/auth.regression.test.ts
 ```bash
 git clone https://github.com/ithalo098/cineverse.git
 cd cineverse
-cp .env.example .env   # ajuste JWT_SECRET e, se tiver, TMDB_API_KEY
 npm install
 docker compose up -d db        # sobe o Postgres na porta 5432
 npm run db:migrate --workspace=backend
@@ -144,7 +142,7 @@ npm run dev                    # backend http://localhost:4000 + frontend http:/
 
 **Nunca suba para o GitHub (nem por acidente):**
 
-- `.env` e qualquer `.env.*` (exceto o `.env.example`, que é só o modelo sem valores reais).
+- `.env` e qualquer `.env.*` (não existe mais `.env.example` no projeto — as variáveis vão direto no `.env` local, que nunca é commitado).
 - Chaves e certificados: `*.key`, `*.pem`, `*.p12`, `*.pfx`, `*.crt`, `id_rsa*`.
 - Pastas/arquivos de credenciais: `secrets/`, `credentials.json`, `*.credentials`.
 - Chaves de API reais (TMDB, etc.) e `JWT_SECRET` real — vão só em variável de ambiente local (`.env`) ou em segredo do CI, nunca no código, nunca no frontend, nunca em log, nunca em print, nunca em mensagem de commit.
