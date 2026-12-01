@@ -39,7 +39,7 @@ Se preferir rodar na mão:
 git clone https://github.com/ithalo098/cineverse.git
 cd cineverse
 npm install
-npm run db:generate --workspace=backend   # obrigatório na primeira vez
+npm run dev              # backend na 4000 + frontend na 5173 (o dev já gera o Prisma Client sozinho na primeira vez)
 npm run dev              # backend na 4000 + frontend na 5173
 ```
 
@@ -101,7 +101,7 @@ O guia completo para quem for mexer no projeto (regras, o que não pode mudar e 
 
 ## Se der erro
 
-- **`@prisma/client did not initialize yet`** — rode `npm run db:generate --workspace=backend`. O `INICIAR.bat` já faz isso sozinho.
+- **`@prisma/client did not initialize yet`** — o `npm run dev` já gera o Prisma Client sozinho (script `predev`). Se ainda falhar, rode `npm run db:generate --workspace=backend` — pode ser a falta de internet na instalação, que impede o download dos binários do Prisma.
 - **`crypto.hash is not a function`** — o Node está velho demais. Instale a versão LTS em https://nodejs.org.
 - **Não abre no PowerShell** — use o CMD. O PowerShell bloqueia o `npm`.
 - **Porta 4000 ou 5173 ocupada** — feche a janela preta anterior antes de rodar de novo.
