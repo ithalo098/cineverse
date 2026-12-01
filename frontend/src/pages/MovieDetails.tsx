@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import MovieCard from "../components/MovieCard";
 import ReviewForm from "../components/ReviewForm";
 import FavoriteButton from "../components/FavoriteButton";
+import TrailerButton from "../components/TrailerButton";
 
 export default function MovieDetails() {
   const { id } = useParams<{ id: string }>();
@@ -48,7 +49,7 @@ export default function MovieDetails() {
           <p className="mt-4 leading-relaxed text-zinc-200">{m.synopsis ?? "Sinopse não disponível."}</p>
           {m.director && <p className="mt-4 text-sm text-zinc-300"><strong className="text-white">Direção:</strong> {m.director}</p>}
           {m.cast.length > 0 && <p className="mt-1 text-sm text-zinc-300"><strong className="text-white">Elenco:</strong> {m.cast.join(", ")}</p>}
-          {m.trailerUrl && <a href={m.trailerUrl} target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-md bg-zinc-800 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700">Assistir ao trailer ↗</a>}
+          <TrailerButton trailerUrl={m.trailerUrl} />
           <div className="mt-6 flex flex-wrap gap-3">
             <FavoriteButton movieId={id} />
             <button onClick={addWatchlist} disabled={!user} className="rounded-md bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50">+ Minha lista</button>
