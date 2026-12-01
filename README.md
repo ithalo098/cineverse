@@ -68,12 +68,12 @@ Esse é o coração do trabalho: a suíte é separada por categoria e cada uma r
 
 | Categoria | Comando | Testes |
 | --- | --- | --- |
-| Unitários | `npm run test:unit` | 116 |
+| Unitários | `npm run test:unit` | 119 |
 | Integração | `npm run test:integration` | 58 |
-| Componentes | `npm run test:components` | 40 |
+| Componentes | `npm run test:components` | 45 |
 | Regressão | `npm run test:regression` | 22 |
 | E2E | `npm run test:e2e` | 30 |
-| Tudo | `npm run test:all` | **266** |
+| Tudo | `npm run test:all` | **274** |
 
 Cobertura atual: 93,27% das linhas, 83,1% dos ramos e 100% das funções. A meta do trabalho é 80% / 75% / 80%.
 
