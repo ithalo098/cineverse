@@ -31,7 +31,7 @@ async function tmdbFetch<T>(path: string, params: Record<string, string> = {}): 
     if (!res.ok) throw new Error(`TMDB respondeu com status ${res.status}.`);
     return (await res.json()) as T;
   } catch (err) {
-    if ((err as Error).name === "AbortError") throw new Error("Tempo limite ao consultar a TMDB.");
+    if ((err as Error).name === "AbortError") throw new Error("Tempo limite ao consultar a TMDB.", { cause: err });
     throw err;
   } finally {
     clearTimeout(timer);
