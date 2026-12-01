@@ -47,7 +47,7 @@ cineverse/
 │   │   │                                 # PasswordResetToken, EmailVerificationToken
 │   │   ├── migrations/0001_init/migration.sql
 │   │   ├── migrations/migration_lock.toml
-│   │   └── seed.ts                       # 12 filmes, 6 séries, 2 usuários
+│   │   └── seed.ts                       # 18 filmes, 9 séries, 2 usuários
 │   └── src/
 │       ├── config/env.ts                 # Variáveis de ambiente (Zod)
 │       ├── lib/                          # store (Prisma / memória), jwt, password (bcrypt),
@@ -130,7 +130,7 @@ cd cineverse
 npm install
 docker compose up -d db        # sobe o Postgres na porta 5432
 npm run db:migrate --workspace=backend
-npm run db:seed --workspace=backend   # 12 filmes, 6 séries, 2 usuários
+npm run db:seed --workspace=backend   # 18 filmes, 9 séries, 2 usuários
 npm run dev                    # backend http://localhost:4000 + frontend http://localhost:5173
 ```
 
