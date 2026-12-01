@@ -4,7 +4,7 @@ Plataforma de filmes e séries feita por nós — Ithalo, Henrique e Arthur — 
 
 É um catálogo no estilo Netflix: você procura um filme ou uma série, vê os detalhes, favorita, coloca na lista para assistir depois e avalia de 1 a 10. Tem login de verdade, e quem é admin consegue cadastrar filmes e gerenciar usuários.
 
-Não tem streaming e não reproduz nada protegido. É só o catálogo, a conta do usuário e as avaliações.
+Não tem streaming e não reproduz nada protegido. É só o catálogo, a conta do usuário e as avaliações. Na página de cada título há o botão "Assistir no Web Player", que só abre o site externo do Ithalo em outra aba (quem clica precisa do login do provedor).
 
 ## Como ficou
 
@@ -70,10 +70,10 @@ Esse é o coração do trabalho: a suíte é separada por categoria e cada uma r
 | --- | --- | --- |
 | Unitários | `npm run test:unit` | 119 |
 | Integração | `npm run test:integration` | 58 |
-| Componentes | `npm run test:components` | 45 |
+| Componentes | `npm run test:components` | 47 |
 | Regressão | `npm run test:regression` | 22 |
 | E2E | `npm run test:e2e` | 30 |
-| Tudo | `npm run test:all` | **274** |
+| Tudo | `npm run test:all` | **276** |
 
 Cobertura atual: 93,27% das linhas, 83,1% dos ramos e 100% das funções. A meta do trabalho é 80% / 75% / 80%.
 

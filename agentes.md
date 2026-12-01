@@ -78,6 +78,7 @@ cineverse/
 
 - **IP NUNCA é identidade/autenticação.** Autenticação é **e-mail + senha + JWT**. O IP é registrado apenas para auditoria (LGPD) e nunca decide quem o usuário é. A conta tem que funcionar em redes e dispositivos diferentes. **Nunca implemente login, bloqueio ou identificação por IP.**
 - **Nenhum streaming, download ou reprodução de conteúdo protegido.** Não adicione player de vídeo com conteúdo real, links de pirataria, torrents ou embeds não autorizados.
+- **Exceção autorizada (2026-12-01, pelo Ithalo):** o botão "Assistir no Web Player" (`frontend/src/components/WebPlayerButton.tsx`) abre http://playerbr.webplayer.one/ em outra aba, nas páginas de filme e de série. É só um link externo: não faz login, não embute player e não guarda nenhuma credencial no repo — quem clica precisa do login do provedor. O trailer oficial (TrailerButton + TrailerPlayer) continua sendo o caminho de demonstração dentro do site. Não amplie essa exceção (sem auto-login, sem credencial no código, sem embed) sem pedir ao Ithalo de novo.
 - **Nenhum preço, telefone, endereço ou dado real inventado.** O projeto não tem preços. Não invente dados de negócio.
 - **Nenhum segredo no código, no frontend ou no Git** (ver seção 9).
 - **As falas da apresentação NÃO vão no repositório.** As falas do Ithalo (a mais simples), do Henrique e do Arthur ficam só no chat. Não crie arquivo de fala no projeto.
@@ -101,10 +102,10 @@ A suíte é separada por categoria e **cada categoria roda sozinha**. Não junte
 | --- | --- | --- | --- | --- |
 | Unitários | `npm run test:unit` | `tests/unit/` (12 arquivos) | Vitest | 119 testes |
 | Integração | `npm run test:integration` | `tests/integration/` (8 arquivos) | Vitest + Supertest | 58 testes |
-| Componentes | `npm run test:components` | `tests/components/` (14 arquivos) | Vitest + Testing Library + MSW | 45 testes |
+| Componentes | `npm run test:components` | `tests/components/` (15 arquivos) | Vitest + Testing Library + MSW | 47 testes |
 | Regressão | `npm run test:regression` | `tests/regression/` (5 arquivos) | Vitest + Supertest | 22 testes |
 | E2E | `npm run test:e2e` | `tests/e2e/` (7 specs) | Playwright (Chromium) | 30 testes |
-| **Tudo** | `npm run test:all` | — | Todas em sequência | **274 testes** |
+| **Tudo** | `npm run test:all` | — | Todas em sequência | **276 testes** |
 | Cobertura | `npm run test:coverage` | relatório HTML em `coverage/` | Vitest | Ver metas abaixo |
 
 Executar um arquivo só:
