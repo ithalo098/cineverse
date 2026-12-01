@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { env } from "../config/env";
 import { SEED_MOVIES, SEED_SERIES, SEED_GENRES, SEED_USERS, posterUrl, backdropUrl } from "./seed-data";
 import { hashPassword } from "./password";
-import type { Episode, Favorite, Movie, Review, Season, Series, SessionRecord, TokenRecord, User, WatchlistItem } from "./types";
+import type { Favorite, Movie, Review, Season, Series, SessionRecord, TokenRecord, User, WatchlistItem } from "./types";
 
 /** Camada de dados: mesma interface para PostgreSQL (Prisma) e para o modo
  *  demonstração em memória (USE_MEMORY_DB=true). O modo em memória existe
