@@ -7,6 +7,7 @@ import MovieCard from "../components/MovieCard";
 import ReviewForm from "../components/ReviewForm";
 import FavoriteButton from "../components/FavoriteButton";
 import TrailerButton from "../components/TrailerButton";
+import TrailerPlayer from "../components/TrailerPlayer";
 
 export default function MovieDetails() {
   const { id } = useParams<{ id: string }>();
@@ -59,6 +60,8 @@ export default function MovieDetails() {
           {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
         </div>
       </div>
+
+      <TrailerPlayer trailerUrl={m.trailerUrl} title={m.title} />
 
       <section className="mt-10">
         <h2 className="text-xl font-bold text-white">Avaliações</h2>
