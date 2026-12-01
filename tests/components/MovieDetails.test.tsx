@@ -41,6 +41,14 @@ describe("MovieDetails", () => {
     expect(screen.getByText(/Aventura/)).toBeInTheDocument();
   });
 
+  it("mostra o botão grande de assistir ao trailer", async () => {
+    renderDetails();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Duna: Parte Dois" })).toBeInTheDocument());
+    const link = screen.getByRole("link", { name: /assistir ao trailer/i });
+    expect(link).toHaveAttribute("href", "https://www.youtube.com/watch?v=QqmbrvluQRA");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
   it("mostra estado vazio de avaliações", async () => {
     renderDetails();
     await waitFor(() => expect(screen.getByText(/ainda não há avaliações/i)).toBeInTheDocument());
