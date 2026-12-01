@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { loginAdmin, registerUser, uniqueEmail } from "./helpers";
+import { loginAdmin, registerUser } from "./helpers";
 
 test.describe("admin E2E", () => {
   test("login administrativo abre o painel", async ({ page }) => {
