@@ -120,7 +120,8 @@ type TvmazeResponse = { show: TvmazeShow }[];
 export async function fetchSeriesPoster(title: string): Promise<string | null> {
   const key = `series:${normalizeTitle(title)}`;
   if (cache.has(key)) return cache.get(key) ?? null;
-  let poster: string | null = null;
+  // Sem inicializar: o try atribui sempre e o catch atribui null — o valor inicial nunca seria lido.
+  let poster: string | null;
   try {
     const searchTitle = SERIES_TITLE_ALIASES[normalizeTitle(title)] ?? title;
     const url = new URL(TVMAZE_SEARCH_URL);
