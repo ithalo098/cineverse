@@ -53,7 +53,7 @@ cineverse/
 │       ├── lib/                          # store (Prisma / memória), jwt, password (bcrypt),
 │       │                                 # validation (Zod), errors, types, seed-data
 │       ├── middleware/auth.ts            # Autenticação JWT + autorização ADMIN
-│       ├── services/                     # Regras de negócio, permission.service, tmdb.service
+│       ├── services/                     # catalog.service, permission.service, tmdb.service, posters.service
 │       └── routes/                       # auth, catalog, user (favoritos/watchlist),
 │                                         # reviews, admin
 ├── tests/                                # Ver seção 7 — NUNCA misturar as categorias
@@ -99,12 +99,12 @@ A suíte é separada por categoria e **cada categoria roda sozinha**. Não junte
 
 | Categoria | Comando | Onde | Ferramenta | Quantidade atual |
 | --- | --- | --- | --- | --- |
-| Unitários | `npm run test:unit` | `tests/unit/` (10 arquivos) | Vitest | 101 testes |
-| Integração | `npm run test:integration` | `tests/integration/` (7 arquivos) | Vitest + Supertest | 53 testes |
+| Unitários | `npm run test:unit` | `tests/unit/` (11 arquivos) | Vitest | 116 testes |
+| Integração | `npm run test:integration` | `tests/integration/` (8 arquivos) | Vitest + Supertest | 58 testes |
 | Componentes | `npm run test:components` | `tests/components/` (12 arquivos) | Vitest + Testing Library + MSW | 37 testes |
 | Regressão | `npm run test:regression` | `tests/regression/` (5 arquivos) | Vitest + Supertest | 22 testes |
-| E2E | `npm run test:e2e` | `tests/e2e/` (8 specs) | Playwright (Chromium) | 30 testes |
-| **Tudo** | `npm run test:all` | — | Todas em sequência | **243 testes** |
+| E2E | `npm run test:e2e` | `tests/e2e/` (7 specs) | Playwright (Chromium) | 30 testes |
+| **Tudo** | `npm run test:all` | — | Todas em sequência | **263 testes** |
 | Cobertura | `npm run test:coverage` | relatório HTML em `coverage/` | Vitest | Ver metas abaixo |
 
 Executar um arquivo só:
@@ -118,9 +118,9 @@ npx vitest run tests/regression/auth.regression.test.ts
 ```
 
 - **Metas de cobertura** (módulos de negócio, `backend/src/services` e `backend/src/lib`): statements 80%, branches 75%, funções 80%, linhas 80%.
-- **Resultado atual: statements 90,71% · branches 88,17% · funções 100% · linhas 90,71%.** Não deixe a cobertura cair abaixo das metas.
+- **Resultado atual: statements 93,27% · branches 83,1% · funções 100% · linhas 93,27%.** Não deixe a cobertura cair abaixo das metas.
 - Integração usa o banco de testes (PostgreSQL no CI) ou o modo em memória local (`USE_MEMORY_DB=true`). Unitários e componentes usam mocks (MSW) e nunca dependem de internet ou da TMDB. E2E sobe a aplicação real (backend + frontend) e usa dados exclusivos por execução.
-- **CI (`.github/workflows/ci.yml`):** dispara em `push` e `pull_request` na `main`. Ordem: checkout → Node 22 → `npm ci` → `prisma generate` → migrations → seed → unitários → componentes → integração → regressão → cobertura → build backend + frontend → Playwright Chromium → E2E. **O pipeline falha se qualquer teste obrigatório falhar.** Último CI verde verificado: run 45863505171 (2m10s).
+- **CI (`.github/workflows/ci.yml`):** dispara em `push` e `pull_request` na `main`. Ordem: checkout → Node 22 → `npm ci` → `prisma generate` → migrations → seed → unitários → componentes → integração → regressão → cobertura → build backend + frontend → Playwright Chromium → E2E. **O pipeline falha se qualquer teste obrigatório falhar.** Último CI verde verificado: run 46156457475 (2m9s).
 
 ## 8. Como rodar (local)
 
