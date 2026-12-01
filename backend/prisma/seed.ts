@@ -45,9 +45,14 @@ async function main(): Promise<void> {
           genres: { connect: genreConnect(m.genres) },
         },
       });
-    } else if (!existing.trailerUrl) {
-      // Banco já semeado antes do trailer: preenche sem apagar trailer que o admin já cadastrou.
-      await prisma.movie.update({ where: { id: existing.id }, data: { trailerUrl: m.trailerUrl } });
+    } else {
+      // Banco já semeado: preenche o que falta sem apagar o que o admin já cadastrou.
+      const data: { trailerUrl?: string; posterUrl?: string } = {};
+      if (!existing.trailerUrl) data.trailerUrl = m.trailerUrl;
+      if (existing.posterUrl?.includes("picsum.photos")) data.posterUrl = posterUrl(m.slug);
+      if (Object.keys(data).length > 0) {
+        await prisma.movie.update({ where: { id: existing.id }, data });
+      }
     }
   }
   for (const s of SEED_SERIES) {
@@ -62,9 +67,14 @@ async function main(): Promise<void> {
           genres: { connect: genreConnect(s.genres) },
         },
       });
-    } else if (!created.trailerUrl) {
-      // Banco já semeado antes do trailer: preenche sem apagar trailer que o admin já cadastrou.
-      await prisma.series.update({ where: { id: created.id }, data: { trailerUrl: s.trailerUrl } });
+    } else {
+      // Banco já semeado: preenche o que falta sem apagar o que o admin já cadastrou.
+      const data: { trailerUrl?: string; posterUrl?: string } = {};
+      if (!created.trailerUrl) data.trailerUrl = s.trailerUrl;
+      if (created.posterUrl?.includes("picsum.photos")) data.posterUrl = posterUrl(s.slug);
+      if (Object.keys(data).length > 0) {
+        await prisma.series.update({ where: { id: created.id }, data });
+      }
     }
     for (const season of s.seasons) {
       const createdSeason = await prisma.season.upsert({

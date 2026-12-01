@@ -100,12 +100,12 @@ A suíte é separada por categoria e **cada categoria roda sozinha**. Não junte
 
 | Categoria | Comando | Onde | Ferramenta | Quantidade atual |
 | --- | --- | --- | --- | --- |
-| Unitários | `npm run test:unit` | `tests/unit/` (12 arquivos) | Vitest | 119 testes |
+| Unitários | `npm run test:unit` | `tests/unit/` (12 arquivos) | Vitest | 120 testes |
 | Integração | `npm run test:integration` | `tests/integration/` (8 arquivos) | Vitest + Supertest | 58 testes |
 | Componentes | `npm run test:components` | `tests/components/` (15 arquivos) | Vitest + Testing Library + MSW | 47 testes |
 | Regressão | `npm run test:regression` | `tests/regression/` (5 arquivos) | Vitest + Supertest | 22 testes |
 | E2E | `npm run test:e2e` | `tests/e2e/` (7 specs) | Playwright (Chromium) | 30 testes |
-| **Tudo** | `npm run test:all` | — | Todas em sequência | **276 testes** |
+| **Tudo** | `npm run test:all` | — | Todas em sequência | **277 testes** |
 | Cobertura | `npm run test:coverage` | relatório HTML em `coverage/` | Vitest | Ver metas abaixo |
 
 Executar um arquivo só:

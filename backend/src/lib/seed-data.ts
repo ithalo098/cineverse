@@ -1,8 +1,10 @@
 // Dados de seed do CINEVERSE — catálogo inicial em português.
-// Posters: imagens de placeholder determinísticas (picsum, por seed). Em
-// execução normal, as rotas trocam o placeholder pela capa real via
-// posters.service.ts (iTunes/TVmaze, sem chave); sem internet, o placeholder
-// fica. A TMDB continua opcional para populares/top-rated. Nenhum preço ou
+// Posters: as capas oficiais de cada título (TMDB, TVmaze e Wikipédia),
+// embutidas no seed e verificadas uma a uma (HTTP 200) em 2026-12-01. O
+// placeholder (picsum) só fica para título sem capa real cadastrada. As
+// rotas ainda trocam placeholder pela capa real via posters.service.ts
+// (iTunes/TVmaze, sem chave) para títulos que o admin cadastrar depois.
+// A TMDB continua opcional para populares/top-rated. Nenhum preço ou
 // credencial é inventado.
 export const SEED_GENRES = [
   "Ação",
@@ -44,7 +46,36 @@ export interface SeedSeries {
   seasons: { number: number; title: string; episodes: { number: number; title: string; durationMin: number }[] }[];
 }
 
-const poster = (slug: string) => `https://picsum.photos/seed/cineverse-${slug}/500/750`;
+const REAL_POSTERS: Record<string, string> = {
+  "duna-parte-dois": "https://image.tmdb.org/t/p/w500/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg",
+  "o-poderoso-chefao": "https://image.tmdb.org/t/p/w500/y03tzUKvkRCYwJ5NWys4W4bnS9m.jpg",
+  "interestelar": "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+  "parasita": "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+  "cidade-de-deus": "https://image.tmdb.org/t/p/w500/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg",
+  "ainda-estou-aqui": "https://image.tmdb.org/t/p/w500/gZnsMbhCvhzAQlKaVpeFRHYjGyb.jpg",
+  "o-senhor-dos-aneis": "https://upload.wikimedia.org/wikipedia/en/f/fb/Lord_Rings_Fellowship_Ring.jpg",
+  "corra": "https://image.tmdb.org/t/p/w500/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg",
+  "toy-story": "https://image.tmdb.org/t/p/w500/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg",
+  "whiplash": "https://image.tmdb.org/t/p/w500/7fn624j5lj3xTme2SgiLCeuedmO.jpg",
+  "tropa-de-elite": "https://upload.wikimedia.org/wikipedia/en/d/d7/Elite_Squad.png",
+  "la-la-land": "https://image.tmdb.org/t/p/w500/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg",
+  "vingadores-ultimato": "https://image.tmdb.org/t/p/w500/jtDv3lCnST0fZRvdYFwR5CVwK2x.jpg",
+  "coringa": "https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg",
+  "oppenheimer": "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+  "matrix": "https://image.tmdb.org/t/p/w500/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg",
+  "titanic": "https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg",
+  "a-origem": "https://image.tmdb.org/t/p/w500/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg",
+  "breaking-bad": "https://static.tvmaze.com/uploads/images/original_untouched/501/1253519.jpg",
+  "the-last-of-us": "https://static.tvmaze.com/uploads/images/original_untouched/563/1409008.jpg",
+  "round-6": "https://static.tvmaze.com/uploads/images/original_untouched/576/1440521.jpg",
+  "stranger-things": "https://static.tvmaze.com/uploads/images/original_untouched/595/1489169.jpg",
+  "the-office": "https://static.tvmaze.com/uploads/images/original_untouched/481/1204342.jpg",
+  "narcos": "https://static.tvmaze.com/uploads/images/original_untouched/498/1246087.jpg",
+  "game-of-thrones": "https://static.tvmaze.com/uploads/images/original_untouched/498/1245274.jpg",
+  "the-witcher": "https://static.tvmaze.com/uploads/images/original_untouched/594/1486674.jpg",
+  "wandinha": "https://static.tvmaze.com/uploads/images/original_untouched/586/1466410.jpg",
+};
+const poster = (slug: string) => REAL_POSTERS[slug] ?? `https://picsum.photos/seed/cineverse-${slug}/500/750`;
 const backdrop = (slug: string) => `https://picsum.photos/seed/cineverse-${slug}-bg/1280/720`;
 
 export const SEED_MOVIES: (SeedMovie & { slug: string })[] = [

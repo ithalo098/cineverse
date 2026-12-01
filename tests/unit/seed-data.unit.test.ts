@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SEED_MOVIES, SEED_SERIES, SEED_GENRES } from "@backend/lib/seed-data";
+import { SEED_MOVIES, SEED_SERIES, SEED_GENRES, posterUrl } from "@backend/lib/seed-data";
 
 describe("seed-data — catálogo inicial", () => {
   it("tem 18 filmes e 9 séries", () => {
@@ -14,6 +14,16 @@ describe("seed-data — catálogo inicial", () => {
     }
     for (const s of SEED_SERIES) {
       expect(s.trailerUrl, s.title).toMatch(youtube);
+    }
+  });
+
+  it("todo filme e toda série tem pôster real (nada de placeholder)", () => {
+    const real = /^https:\/\/(image\.tmdb\.org|static\.tvmaze\.com|upload\.wikimedia\.org)\/.+/;
+    for (const m of SEED_MOVIES) {
+      expect(posterUrl(m.slug), m.title).toMatch(real);
+    }
+    for (const s of SEED_SERIES) {
+      expect(posterUrl(s.slug), s.title).toMatch(real);
     }
   });
 
