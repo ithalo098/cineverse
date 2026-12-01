@@ -1,18 +1,22 @@
 {
   "description": "CINEVERSE — Plataforma de filmes e séries (catálogo, favoritos, avaliações, admin) com suíte de testes automatizados e CI.",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.55.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
     "@types/supertest": "^6.0.3",
+    "@vitejs/plugin-react": "^4.4.0",
     "@vitest/coverage-v8": "^3.2.4",
     "concurrently": "^9.1.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
     "jsdom": "^27.0.0",
     "msw": "^2.11.0",
     "supertest": "^7.1.4",
-    "vitest": "^3.2.4",
-    "@vitejs/plugin-react": "^4.4.0"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^3.2.4"
   },
   "name": "cineverse",
   "private": true,
@@ -24,7 +28,7 @@
     "dev": "concurrently \"npm run dev --workspace=backend\" \"npm run dev --workspace=frontend\"",
     "dev:backend": "npm run dev --workspace=backend",
     "dev:frontend": "npm run dev --workspace=frontend",
-    "lint": "eslint backend/src frontend/src tests --ext .ts,.tsx || true",
+    "lint": "eslint backend/src frontend/src tests",
     "test:all": "npm run test:unit && npm run test:integration && npm run test:components && npm run test:regression && npm run test:e2e",
     "test:components": "vitest run tests/components --passWithNoTests",
     "test:coverage": "vitest run tests/unit --coverage --passWithNoTests",
