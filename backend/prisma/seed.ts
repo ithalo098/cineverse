@@ -81,7 +81,7 @@ async function main(): Promise<void> {
       }
     }
   }
-  console.log("Seed concluído: 12 filmes, 6 séries, 2 usuários (admin@cineverse.dev / usuario@cineverse.dev).");
+  console.log("Seed concluído: 18 filmes, 9 séries, 2 usuários (admin@cineverse.dev / usuario@cineverse.dev).");
 }
 
 main()
