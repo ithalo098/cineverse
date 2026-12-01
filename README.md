@@ -48,7 +48,7 @@ Com Postgres, suba o banco antes:
 ```bash
 docker compose up -d db
 npm run db:migrate --workspace=backend
-npm run db:seed --workspace=backend   # 12 filmes, 6 séries e 2 usuários
+npm run db:seed --workspace=backend   # 18 filmes, 9 séries e 2 usuários
 ```
 
 Sem Postgres na máquina, dá pra ver o site em modo demonstração com `USE_MEMORY_DB=true` — os dados ficam só na memória, então não serve para uso real.
