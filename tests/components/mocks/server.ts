@@ -9,6 +9,7 @@ export const mockMovie = {
   synopsis: "Paul Atreides se une aos Fremen.",
   posterUrl: "https://picsum.photos/seed/cineverse-duna/500/750",
   backdropUrl: "https://picsum.photos/seed/cineverse-duna-bg/1280/720",
+  trailerUrl: "https://www.youtube.com/watch?v=QqmbrvluQRA",
   releaseYear: 2024,
   durationMin: 166,
   rating: "14",
@@ -18,6 +19,28 @@ export const mockMovie = {
   averageRating: 9.2,
   reviewCount: 3,
   popularity: 98,
+  similar: [],
+};
+
+export const mockSeries = {
+  id: "series_1",
+  title: "Breaking Bad",
+  synopsis: "Um professor de química com câncer terminal passa a fabricar metanfetamina.",
+  posterUrl: "https://picsum.photos/seed/cineverse-breaking-bad/500/750",
+  backdropUrl: "https://picsum.photos/seed/cineverse-breaking-bad-bg/1280/720",
+  trailerUrl: "https://www.youtube.com/watch?v=XZ8daibM3AE",
+  startYear: 2008,
+  endYear: 2013,
+  rating: "18",
+  creator: "Vince Gilligan",
+  cast: ["Bryan Cranston", "Aaron Paul"],
+  genres: ["Drama", "Suspense"],
+  averageRating: 9.5,
+  reviewCount: 5,
+  popularity: 99,
+  seasons: [
+    { id: "season_1", number: 1, title: "Temporada 1", episodes: [{ id: "ep_1", number: 1, title: "Piloto", durationMin: 58 }] },
+  ],
   similar: [],
 };
 
@@ -63,6 +86,10 @@ export const handlers = [
   http.get(`${API}/movies/:id/reviews`, () => HttpResponse.json([])),
   http.post(`${API}/movies/:id/reviews`, () => HttpResponse.json({ id: "rev_1", userId: "user_1", movieId: "movie_1", rating: 9, comment: "Ótimo!" }, { status: 201 })),
   http.get(`${API}/series`, () => HttpResponse.json({ data: [], total: 0, page: 1, limit: 20, totalPages: 1 })),
+  http.get(`${API}/series/:id`, ({ params }) =>
+    params.id === "series_1" ? HttpResponse.json(mockSeries) : HttpResponse.json({ error: "Série não encontrada." }, { status: 404 }),
+  ),
+  http.get(`${API}/series/:id/reviews`, () => HttpResponse.json([])),
   http.get(`${API}/genres`, () => HttpResponse.json(["Ação", "Drama", "Ficção Científica"])),
   http.post(`${API}/favorites`, () => HttpResponse.json({ id: "fav_1" }, { status: 201 })),
   http.get(`${API}/favorites`, () => HttpResponse.json([])),
