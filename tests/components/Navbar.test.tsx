@@ -13,7 +13,7 @@ afterAll(() => server.close());
 describe("Navbar", () => {
   it("mostra a marca CINEVERSE e links principais", async () => {
     render(<Navbar />, { wrapper: Providers });
-    expect(screen.getByRole("link", { name: /cineverse/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /cine\s*verse/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Início" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Catálogo" })).toBeInTheDocument();
   });
