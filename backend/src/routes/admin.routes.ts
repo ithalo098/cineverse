@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { getStore } from "../lib/store";
 import { publicUser } from "../lib/types";
-import { requireAuth, requireAdmin, type AuthRequest } from "../middleware/auth";
+import { requireAuth, requireAdmin } from "../middleware/auth";
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
