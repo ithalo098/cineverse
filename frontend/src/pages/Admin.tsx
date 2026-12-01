@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, apiErrorMessage, type Movie, type Series, type User } from "../lib/api";
+import { api, apiErrorMessage, type Movie, type User } from "../lib/api";
 
 interface Stats {
   users: number;
