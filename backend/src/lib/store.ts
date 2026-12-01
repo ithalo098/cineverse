@@ -97,11 +97,11 @@ class MemoryStore implements DataStore {
       this.usersMap.set(user.id, user);
     }
     for (const m of SEED_MOVIES) {
-      const movie: Movie = { id: newId("movie"), tmdbId: null, title: m.title, originalTitle: null, synopsis: m.synopsis, posterUrl: posterUrl(m.slug), backdropUrl: backdropUrl(m.slug), trailerUrl: null, releaseYear: m.releaseYear, durationMin: m.durationMin, rating: m.rating, director: m.director, cast: m.cast, genres: m.genres, averageRating: 0, reviewCount: 0, popularity: m.popularity, createdAt: new Date(), updatedAt: new Date() };
+      const movie: Movie = { id: newId("movie"), tmdbId: null, title: m.title, originalTitle: null, synopsis: m.synopsis, posterUrl: posterUrl(m.slug), backdropUrl: backdropUrl(m.slug), trailerUrl: m.trailerUrl ?? null, releaseYear: m.releaseYear, durationMin: m.durationMin, rating: m.rating, director: m.director, cast: m.cast, genres: m.genres, averageRating: 0, reviewCount: 0, popularity: m.popularity, createdAt: new Date(), updatedAt: new Date() };
       this.moviesMap.set(movie.id, movie);
     }
     for (const s of SEED_SERIES) {
-      const series: Series = { id: newId("series"), tmdbId: null, title: s.title, synopsis: s.synopsis, posterUrl: posterUrl(s.slug), backdropUrl: backdropUrl(s.slug), trailerUrl: null, startYear: s.startYear, endYear: s.endYear, rating: s.rating, creator: s.creator, cast: s.cast, genres: s.genres, averageRating: 0, reviewCount: 0, popularity: s.popularity, seasons: s.seasons.map((sn) => ({ id: newId("season"), number: sn.number, title: sn.title, synopsis: null, releaseYear: s.startYear, episodes: sn.episodes.map((e) => ({ id: newId("ep"), number: e.number, title: e.title, synopsis: null, durationMin: e.durationMin })) })), createdAt: new Date(), updatedAt: new Date() };
+      const series: Series = { id: newId("series"), tmdbId: null, title: s.title, synopsis: s.synopsis, posterUrl: posterUrl(s.slug), backdropUrl: backdropUrl(s.slug), trailerUrl: s.trailerUrl ?? null, startYear: s.startYear, endYear: s.endYear, rating: s.rating, creator: s.creator, cast: s.cast, genres: s.genres, averageRating: 0, reviewCount: 0, popularity: s.popularity, seasons: s.seasons.map((sn) => ({ id: newId("season"), number: sn.number, title: sn.title, synopsis: null, releaseYear: s.startYear, episodes: sn.episodes.map((e) => ({ id: newId("ep"), number: e.number, title: e.title, synopsis: null, durationMin: e.durationMin })) })), createdAt: new Date(), updatedAt: new Date() };
       this.seriesMap.set(series.id, series);
     }
   }
