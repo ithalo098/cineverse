@@ -72,3 +72,12 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build da imagem do backend
+        run: docker build -f backend/Dockerfile -t cineverse-backend .
+      - name: Build da imagem do frontend
+        run: docker build -f frontend/Dockerfile -t cineverse-frontend .
