@@ -27,6 +27,8 @@ export function createApp(): Express {
 
   // Tratamento central de erros — nunca vaza stack nem dados sensíveis.
   app.use((err: Error & { status?: number }, _req: Request, res: Response, _next: NextFunction) => {
+    // O Express só reconhece o middleware de erro com 4 parâmetros; _next fica sem uso.
+    void _next;
     const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
     if (status >= 500) console.error("[cineverse]", err);
     res.status(status).json({ error: err.message || "Erro interno do servidor." });
