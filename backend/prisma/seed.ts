@@ -39,11 +39,15 @@ async function main(): Promise<void> {
       await prisma.movie.create({
         data: {
           title: m.title, synopsis: m.synopsis, posterUrl: posterUrl(m.slug), backdropUrl: backdropUrl(m.slug),
+          trailerUrl: m.trailerUrl,
           releaseYear: m.releaseYear, durationMin: m.durationMin, rating: m.rating, director: m.director,
           cast: m.cast, popularity: m.popularity,
           genres: { connect: genreConnect(m.genres) },
         },
       });
+    } else if (!existing.trailerUrl) {
+      // Banco já semeado antes do trailer: preenche sem apagar trailer que o admin já cadastrou.
+      await prisma.movie.update({ where: { id: existing.id }, data: { trailerUrl: m.trailerUrl } });
     }
   }
   for (const s of SEED_SERIES) {
@@ -52,11 +56,15 @@ async function main(): Promise<void> {
       created = await prisma.series.create({
         data: {
           title: s.title, synopsis: s.synopsis, posterUrl: posterUrl(s.slug), backdropUrl: backdropUrl(s.slug),
+          trailerUrl: s.trailerUrl,
           startYear: s.startYear, endYear: s.endYear, rating: s.rating, creator: s.creator,
           cast: s.cast, popularity: s.popularity,
           genres: { connect: genreConnect(s.genres) },
         },
       });
+    } else if (!created.trailerUrl) {
+      // Banco já semeado antes do trailer: preenche sem apagar trailer que o admin já cadastrou.
+      await prisma.series.update({ where: { id: created.id }, data: { trailerUrl: s.trailerUrl } });
     }
     for (const season of s.seasons) {
       const createdSeason = await prisma.season.upsert({
