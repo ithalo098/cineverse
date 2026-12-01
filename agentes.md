@@ -120,7 +120,7 @@ npx vitest run tests/regression/auth.regression.test.ts
 - **Metas de cobertura** (módulos de negócio, `backend/src/services` e `backend/src/lib`): statements 80%, branches 75%, funções 80%, linhas 80%.
 - **Resultado atual: statements 93,27% · branches 83,1% · funções 100% · linhas 93,27%.** Não deixe a cobertura cair abaixo das metas.
 - Integração usa o banco de testes (PostgreSQL no CI) ou o modo em memória local (`USE_MEMORY_DB=true`). Unitários e componentes usam mocks (MSW) e nunca dependem de internet ou da TMDB. E2E sobe a aplicação real (backend + frontend) e usa dados exclusivos por execução.
-- **CI (`.github/workflows/ci.yml`):** dispara em `push` e `pull_request` na `main`. Ordem: checkout → Node 22 → `npm ci` → `prisma generate` → migrations → seed → unitários → componentes → integração → regressão → cobertura → build backend + frontend → Playwright Chromium → E2E. **O pipeline falha se qualquer teste obrigatório falhar.** Último CI verde verificado: run 46156457475 (2m9s).
+- **CI (`.github/workflows/ci.yml`):** dispara em `push` e `pull_request` na `main`. Ordem: checkout → Node 22 → `npm ci` → `prisma generate` → migrations → seed → unitários → componentes → integração → regressão → cobertura → build backend + frontend → Playwright Chromium → E2E. **O pipeline falha se qualquer teste obrigatório falhar.** Não anote o número da run aqui — ele fica desatualizado a cada push. Confira o CI atual com `gh run list --repo ithalo098/cineverse --limit 3`.
 
 ## 8. Como rodar (local)
 
